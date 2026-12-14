@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>libertar</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#120d0b;color:#cfc4b8;font:17px/1.7 Georgia,serif}
+main{max-width:34rem;padding:2rem}
+input,button{font:inherit;padding:.5rem .8rem;background:#1c1411;color:inherit;border:1px solid #4a3a32}
+button{cursor:pointer}input:focus-visible,button:focus-visible{outline:2px solid #b5361a}
+#o{white-space:pre-wrap;margin-top:1.5rem}
+</style></head><body><main>
+<p>Diga a palavra que ele deixou escondida no começo de cada verso.</p>
+<input id="p" autocomplete="off" aria-label="senha">
+<button id="b">libertar</button>
+<div id="o" aria-live="polite"></div>
+</main><script>
+const H="bb79157c34530d0f8a1df3c9e06dc20e068b1404e86dc5e387adb42da11ee985",C="NQ4RtctPDgRSGRQZChRcViUKEw4bBUELBkEGFw8bDEEGEwwfDEEVBAgbAg8WGU1PAg0VA6LGDkEUHw8ODwwXGBUKQwwXVg4aFQgHWGtlLEEUGQYAQw+x1Q5PDgRSFQ4BEBQfHxRPEw4AVgIADhEeExUAT0EkExkODQ5cVjIAARMdA0EaDkECEwUOoMYdVgUKQwwbG0EeFgRSAA4MoMtSGBQBAABSEw8MDA8GBA4aTWt4MxRPDaLRGUEKEBUdA0ECAggBVhEdBhIdWEEqEBUdA0EKEBEXBAABBw5cfGuN4/VSIww=";
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+document.getElementById("b").onclick=async()=>{
+ const p=document.getElementById("p").value.trim().toLowerCase(),o=document.getElementById("o");
+ if(await sha(p)===H){const d=Uint8Array.from(atob(C),c=>c.charCodeAt(0)),k=new TextEncoder().encode(p);o.textContent=new TextDecoder().decode(d.map((v,i)=>v^k[i%k.length]))}
+ else o.textContent="O fogo não responde a essa palavra."
+};
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Um</title>
+<!-- Do fogo, o que resta quando nada mais arde? -->
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#120d0b;color:#cfc4b8;font:17px/1.7 Georgia,serif}
+main{max-width:34rem;padding:2rem}
+h1{font-size:4rem;margin:0 0 1rem;letter-spacing:.3em;font-weight:400;animation:g 5s infinite}
+pre{font:15px/1.9 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:1.5rem 0}
+i{font-style:normal;transition:color 2s}.b{color:#b5361a}
+small{color:#6e625a}
+@keyframes g{0%,92%,100%{text-shadow:none}94%{text-shadow:3px 0 #b5361a,-3px 0 #5a6a6e}97%{text-shadow:-2px 0 #b5361a}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+</style></head><body><main>
+<h1>UM</h1>
+<p>Eu ainda consigo escrever, mas só assim:</p>
+<pre id="c">GCFDN LKKNC AEGUO QOVQU RTCGT XBREJ SCRHM SFWID XSPWR UOUGB RUESE WEZGW OLRLE HTMAC EJCYH HEMGA GNUKQ NEDNV Q
+
+QKNLI FJWCZ RSQTV LBGGC ZQAEQ MFPUW EQQN</pre>
+<small>quem me ouve sabe o que sobra depois do fogo.</small>
+</main>
+<script>
+console.log("Um está ouvindo. Quem acendeu isto não apagou as brasas.");
+const c=document.getElementById("c");c.innerHTML=[...c.textContent].map(x=>x.trim()?"<i>"+x+"</i>":x).join("");
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const l=c.querySelectorAll("i");setInterval(()=>{const e=l[Math.random()*l.length|0];e.className="b";setTimeout(()=>e.className="",2500)},250)}
+</script></body></html>
