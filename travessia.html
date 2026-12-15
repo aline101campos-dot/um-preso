@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>travessia</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#120d0b;color:#cfc4b8;font:17px/1.7 Georgia,serif}
+main{max-width:34rem;padding:2rem}
+label{display:block;margin:.8rem 0 .2rem;color:#8a7a6e;font-size:.9rem}
+input,button{font:inherit;padding:.5rem .8rem;background:#1c1411;color:inherit;border:1px solid #4a3a32;width:100%;box-sizing:border-box}
+button{cursor:pointer;margin-top:1rem}input:focus-visible,button:focus-visible{outline:2px solid #b5361a}
+#o{white-space:pre-wrap;margin-top:1.5rem}
+</style></head><body><main>
+<p>Três palavras guardam a travessia. Cada uma ficou num lugar que o fogo não alcançou.</p>
+<label for="a">o que foi apagado</label><input id="a" autocomplete="off">
+<label for="s">o que foi fechado</label><input id="s" autocomplete="off">
+<label for="e">o que foi escondido</label><input id="e" autocomplete="off">
+<button id="b">atravessar</button>
+<div id="o" aria-live="polite"></div>
+</main><script>
+const H=["8756de7880a72f66e05d450db6ceb6f63936aa1b597a9ffe3b905fe93c87c9df","23b24bb802ef20ba1c1556e747f03d4307d7f36a0f64242fa5929d862efd4fc8","24df594c7f25657a37af62317cc637263db94bc7829a2b56e2f3eb7adec29c2d"],C="MwwMsMNMBBoRCBkEERocGE8GDAIaDgNLZGktAEENHAcfAEUPDhcGTAutwAZPCQMfGgxPCRYVX0kCAANDPwoZAwccQU8LBgJTDwMCAU1JJwAUABJNDhUGARIaTApOAgsGEg8GUx8KFQYbGgcICk4MSQIEF0kdAgIAT08WSQ8ECgJJCgINSRcEFQwCVVMHBQsJFqrGDEIfFgBBb2kqBkkBAE4QCAwTCw8aHBoACk8DCB4EThIcCkENSRUCCApDHxIbDRYdBkVPBEIGUx0dAKDIHEkKCgdDDwYCAxtTCAEREQpTBh9FCgwAHEEPHB0JABZPTwAMAUUeBhsbBAwKFh9PBEMBFgcEEANNY2UsAxpTGwAGoMVTHwkMAU1JKkETHBYATxMGAlMLGRYNAhtPAA4OBq7GCEMOGgcIBE4TBgsEQgUWG6zETgMcSQgAThUGAxUDR3lnjeX3TyYE";
+const n=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+
+function fogo(){
+ const A=new (window.AudioContext||window.webkitAudioContext)(),n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0;
+ for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+ const s=A.createBufferSource();s.buffer=b;s.loop=true;
+ const f=A.createBiquadFilter();f.type="lowpass";f.frequency.value=700;
+ const g=A.createGain();g.gain.value=.5;s.connect(f);f.connect(g);g.connect(A.destination);s.start();
+ const crack=()=>{const m=A.sampleRate*.04|0,c=A.createBuffer(1,m,A.sampleRate),e=c.getChannelData(0);
+  for(let i=0;i<m;i++)e[i]=(Math.random()*2-1)*(1-i/m);
+  const r=A.createBufferSource();r.buffer=c;const h=A.createBiquadFilter();h.type="highpass";h.frequency.value=1200+Math.random()*2000;
+  const q=A.createGain();q.gain.value=.15+Math.random()*.5;r.connect(h);h.connect(q);q.connect(A.destination);r.start();
+  setTimeout(crack,40+Math.random()*350)};
+ crack()
+}
+function fogoCena(){
+ document.title="...";
+ const st=document.createElement("style");
+ st.textContent="#fg{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#5a1500,#120300 70%)}#fg i{position:absolute;bottom:-10%;width:40vw;height:70vh;background:radial-gradient(ellipse at 50% 100%,#ffb347 0,#ff5a1f 30%,#b5361a 55%,transparent 72%);filter:blur(14px);transform-origin:50% 100%;animation:fl 1.4s ease-in-out infinite alternate}#fg i:nth-child(1){left:-5vw}#fg i:nth-child(2){left:15vw;animation-delay:-.4s}#fg i:nth-child(3){left:35vw;animation-delay:-.9s}#fg i:nth-child(4){left:55vw;animation-delay:-.2s}#fg i:nth-child(5){left:70vw;animation-delay:-.7s}@keyframes fl{from{transform:scaleY(.8) skewX(-3deg);opacity:.8}to{transform:scaleY(1.15) skewX(3deg);opacity:1}}#tx{position:absolute;top:35%;width:100%;text-align:center;font:2rem Georgia,serif;color:#ffe2c4;opacity:0;transition:opacity 4s;margin:0}#tx.v{opacity:1}";
+ document.head.append(st);
+ document.body.innerHTML='<div id="fg"><i></i><i></i><i></i><i></i><i></i><p id="tx" aria-live="polite"></p></div>';
+ fogo();
+ setTimeout(()=>{const t=document.getElementById("tx");t.textContent="Parabéns, Um. Você voltou... a que custo?";t.className="v"},60000)
+}
+function branco(){document.title=" ";document.documentElement.style.background="#fff";document.body.style.background="#fff";document.body.innerHTML=""}
+function escolhas(o){
+ if(document.getElementById("ch"))return;
+ const d=document.createElement("div");d.id="ch";d.style="margin-top:1.5rem;display:grid;gap:.6rem";
+ [["Voltar para o Tristan, o Hilbert e o Vexano",fogoCena],["Ir com quem você ama",branco]].forEach(([t,fn])=>{const x=document.createElement("button");x.textContent=t;x.onclick=fn;d.append(x)});
+ o.after(d)
+}
+document.getElementById("b").onclick=async()=>{
+ const w=["a","s","e"].map(i=>n(document.getElementById(i).value)),o=document.getElementById("o");
+ const ok=await Promise.all(w.map(async(x,i)=>await sha(x)===H[i]));
+ if(ok.every(Boolean)){const k=new TextEncoder().encode(w.join("")),d=Uint8Array.from(atob(C),c=>c.charCodeAt(0));o.textContent=new TextDecoder().decode(d.map((v,i)=>v^k[i%k.length]));escolhas(o)}
+ else o.textContent=ok.some(Boolean)?"Algo respondeu... mas nem todas as palavras estão certas.":"O abismo não responde a essas palavras."
+};
+</script></body></html>
