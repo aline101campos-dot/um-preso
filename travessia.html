@@ -24,24 +24,34 @@ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new T
 function fogo(){
  const A=new (window.AudioContext||window.webkitAudioContext)(),n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0;
  for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
- const s=A.createBufferSource();s.buffer=b;s.loop=true;
+ const s=A.createBufferSource();s.buffer=b;s.loop=true;const M=A.createGain();M.connect(A.destination);
  const f=A.createBiquadFilter();f.type="lowpass";f.frequency.value=700;
- const g=A.createGain();g.gain.value=.5;s.connect(f);f.connect(g);g.connect(A.destination);s.start();
+ const g=A.createGain();g.gain.value=.5;s.connect(f);f.connect(g);g.connect(M);s.start();
  const crack=()=>{const m=A.sampleRate*.04|0,c=A.createBuffer(1,m,A.sampleRate),e=c.getChannelData(0);
   for(let i=0;i<m;i++)e[i]=(Math.random()*2-1)*(1-i/m);
   const r=A.createBufferSource();r.buffer=c;const h=A.createBiquadFilter();h.type="highpass";h.frequency.value=1200+Math.random()*2000;
-  const q=A.createGain();q.gain.value=.15+Math.random()*.5;r.connect(h);h.connect(q);q.connect(A.destination);r.start();
+  const q=A.createGain();q.gain.value=.15+Math.random()*.5;r.connect(h);h.connect(q);q.connect(M);r.start();
   setTimeout(crack,40+Math.random()*350)};
- crack()
+ crack();return{A,M}
 }
 function fogoCena(){
  document.title="...";
  const st=document.createElement("style");
- st.textContent="#fg{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#5a1500,#120300 70%)}#fg i{position:absolute;bottom:-10%;width:40vw;height:70vh;background:radial-gradient(ellipse at 50% 100%,#ffb347 0,#ff5a1f 30%,#b5361a 55%,transparent 72%);filter:blur(14px);transform-origin:50% 100%;animation:fl 1.4s ease-in-out infinite alternate}#fg i:nth-child(1){left:-5vw}#fg i:nth-child(2){left:15vw;animation-delay:-.4s}#fg i:nth-child(3){left:35vw;animation-delay:-.9s}#fg i:nth-child(4){left:55vw;animation-delay:-.2s}#fg i:nth-child(5){left:70vw;animation-delay:-.7s}@keyframes fl{from{transform:scaleY(.8) skewX(-3deg);opacity:.8}to{transform:scaleY(1.15) skewX(3deg);opacity:1}}#tx{position:absolute;top:35%;width:100%;text-align:center;font:2rem Georgia,serif;color:#ffe2c4;opacity:0;transition:opacity 4s;margin:0}#tx.v{opacity:1}";
+ st.textContent="#fg{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#5a1500,#120300 70%)}#fg i{position:absolute;bottom:-10%;width:40vw;height:70vh;background:radial-gradient(ellipse at 50% 100%,#ffb347 0,#ff5a1f 30%,#b5361a 55%,transparent 72%);filter:blur(14px);transform-origin:50% 100%;animation:fl 1.4s ease-in-out infinite alternate}#fg i:nth-child(1){left:-5vw}#fg i:nth-child(2){left:15vw;animation-delay:-.4s}#fg i:nth-child(3){left:35vw;animation-delay:-.9s}#fg i:nth-child(4){left:55vw;animation-delay:-.2s}#fg i:nth-child(5){left:70vw;animation-delay:-.7s}@keyframes fl{from{transform:scaleY(.8) skewX(-3deg);opacity:.8}to{transform:scaleY(1.15) skewX(3deg);opacity:1}}#tx{position:absolute;top:35%;width:100%;text-align:center;font:2rem Georgia,serif;color:#ffe2c4;opacity:0;transition:opacity 4s;margin:0}#tx.v{opacity:1}#ap{position:absolute;inset:0;background:#0a0302;opacity:0;transition:opacity 8s}#fg.ap #ap{opacity:.95}#q{position:absolute;top:34%;width:100%;text-align:center;font:1.3rem Georgia,serif;color:#e8d5c0;z-index:3;padding:0 1rem;box-sizing:border-box;white-space:pre-wrap}#q input{width:min(20rem,80%);background:transparent;color:inherit;border:0;border-bottom:1px solid #8a7a6e;text-align:center}#q button{width:auto;background:none;border:0;color:#b5361a;cursor:pointer}";
  document.head.append(st);
- document.body.innerHTML='<div id="fg"><i></i><i></i><i></i><i></i><i></i><p id="tx" aria-live="polite"></p></div>';
- fogo();
- setTimeout(()=>{const t=document.getElementById("tx");t.textContent="Parabéns, Um. Você voltou... a que custo?";t.className="v"},60000)
+ document.body.innerHTML='<div id="fg"><i></i><i></i><i></i><i></i><i></i><b id="ap"></b><p id="tx" aria-live="polite"></p><div id="q"></div></div>';
+ const S=fogo();
+ setTimeout(()=>{const t=document.getElementById("tx");t.textContent="Parabéns, Um. Você voltou... a que custo?";t.className="v"},60000);setTimeout(()=>segunda(S),120000)
+}
+const HS="4e37007477f76ef31a5053bc7f2dfc0d14e54dbb93c362622558aaa1fcbed124",CS="IQQQAgYVHQJJDBYTFxNHRiwNHazQDkMEBgWqyUkcEgMGUgZGGBYMTxYUQwIIARwGAEF5ayxSDwkODEkCFkEPFx8JHE9JAhISQxccRgZDBQoFBApSAxMHFwZVUxAWEwcCBkMIT7DbDwYACwhDCx0SEgJSGgNJAhkOFA4WXkkAHApJCgZBEgcMC0kCSQ4DAAQdHEhjaSgIHBMCUh+lyE1JKlMSBlIICg4WqsYeQRMXGwEcDR0OAUETHRtGBAoEQ1MFChUIRhgWDE8cQQUdDglJDarMHEEOF0kQDA0KCgZPaXiL5v1DPAIPIEMRHAoZAkms2kEQBwhKSTkMHRxBBlI6EgwPBQ5d";
+function segunda(S){
+ const g=S.M.gain;g.setValueAtTime(g.value,S.A.currentTime);g.linearRampToValueAtTime(0,S.A.currentTime+8);
+ document.getElementById("fg").className="ap";document.getElementById("tx").className="";
+ setTimeout(()=>{const q=document.getElementById("q");
+  q.innerHTML='<p>Você ficou. Poucos ficam.</p><p>O fogo só me deixa ir se você disser o que ele custou.</p><input id="r" autocomplete="off" aria-label="resposta"> <button id="rb">dizer</button><p id="rs"></p>';
+  document.getElementById("rb").onclick=async()=>{const w=n(document.getElementById("r").value),s=document.getElementById("rs");
+   if(await sha(w)===HS){const k=new TextEncoder().encode(w),d=Uint8Array.from(atob(CS),c=>c.charCodeAt(0));const [a,b]=new TextDecoder().decode(d.map((v,i)=>v^k[i%k.length])).split("|");q.textContent=a;setTimeout(()=>{const p=document.createElement("p");p.textContent=b;p.style.cssText="color:#b5361a;margin-top:2rem";q.append(p)},6000)}else s.textContent="O fogo não aceita essa resposta."}
+ },6000)
 }
 function branco(){document.title=" ";document.documentElement.style.background="#fff";document.body.style.background="#fff";document.body.innerHTML=""}
 function escolhas(o){
