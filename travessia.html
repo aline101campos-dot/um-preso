@@ -44,13 +44,26 @@ function fogoCena(){
  setTimeout(()=>{const t=document.getElementById("tx");t.textContent="Parabéns, Um. Você voltou... a que custo?";t.className="v"},60000);setTimeout(()=>segunda(S),120000)
 }
 const HS="4e37007477f76ef31a5053bc7f2dfc0d14e54dbb93c362622558aaa1fcbed124",CS="IQQQAgYVHQJJDBYTFxNHRiwNHazQDkMEBgWqyUkcEgMGUgZGGBYMTxYUQwIIARwGAEF5ayxSDwkODEkCFkEPFx8JHE9JAhISQxccRgZDBQoFBApSAxMHFwZVUxAWEwcCBkMIT7DbDwYACwhDCx0SEgJSGgNJAhkOFA4WXkkAHApJCgZBEgcMC0kCSQ4DAAQdHEhjaSgIHBMCUh+lyE1JKlMSBlIICg4WqsYeQRMXGwEcDR0OAUETHRtGBAoEQ1MFChUIRhgWDE8cQQUdDglJDarMHEEOF0kQDA0KCgZPaXiL5v1DPAIPIEMRHAoZAkms2kEQBwhKSTkMHRxBBlI6EgwPBQ5d";
+function ventilador(A){
+ const M=A.createGain();M.gain.value=0;M.connect(A.destination);M.gain.linearRampToValueAtTime(.35,A.currentTime+4);
+ const n=A.sampleRate*2,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const s=A.createBufferSource();s.buffer=b;s.loop=true;
+ const bp=A.createBiquadFilter();bp.type="bandpass";bp.frequency.value=400;bp.Q.value=.8;
+ const am=A.createGain();am.gain.value=.5;
+ const l=A.createOscillator();l.frequency.value=9;const lg=A.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
+ s.connect(bp);bp.connect(am);am.connect(M);
+ const o=A.createOscillator();o.type="sawtooth";o.frequency.value=58;const og=A.createGain();og.gain.value=.05;o.connect(og);og.connect(M);
+ const w=A.createOscillator();w.frequency.value=.15;const wg=A.createGain();wg.gain.value=1.5;w.connect(wg);wg.connect(l.frequency);
+ s.start();l.start();o.start();w.start();
+ return()=>{M.gain.cancelScheduledValues(A.currentTime);M.gain.setValueAtTime(M.gain.value,A.currentTime);M.gain.linearRampToValueAtTime(0,A.currentTime+3)}
+}
 function segunda(S){
  const g=S.M.gain;g.setValueAtTime(g.value,S.A.currentTime);g.linearRampToValueAtTime(0,S.A.currentTime+8);
  document.getElementById("fg").className="ap";document.getElementById("tx").className="";
- setTimeout(()=>{const q=document.getElementById("q");
+ setTimeout(()=>{const q=document.getElementById("q"),parar=ventilador(S.A);
   q.innerHTML='<p>Você ficou. Poucos ficam.</p><p>O fogo só me deixa ir se você disser o que ele custou.</p><input id="r" autocomplete="off" aria-label="resposta"> <button id="rb">dizer</button><p id="rs"></p>';
   document.getElementById("rb").onclick=async()=>{const w=n(document.getElementById("r").value),s=document.getElementById("rs");
-   if(await sha(w)===HS){const k=new TextEncoder().encode(w),d=Uint8Array.from(atob(CS),c=>c.charCodeAt(0));const [a,b]=new TextDecoder().decode(d.map((v,i)=>v^k[i%k.length])).split("|");q.textContent=a;setTimeout(()=>{const p=document.createElement("p");p.textContent=b;p.style.cssText="color:#b5361a;margin-top:2rem";q.append(p)},6000)}else s.textContent="O fogo não aceita essa resposta."}
+   if(await sha(w)===HS){parar();const k=new TextEncoder().encode(w),d=Uint8Array.from(atob(CS),c=>c.charCodeAt(0));const [a,b]=new TextDecoder().decode(d.map((v,i)=>v^k[i%k.length])).split("|");q.textContent=a;setTimeout(()=>{const p=document.createElement("p");p.textContent=b;p.style.cssText="color:#b5361a;margin-top:2rem";q.append(p)},6000)}else s.textContent="O fogo não aceita essa resposta."}
  },6000)
 }
 function branco(){document.title=" ";document.documentElement.style.background="#fff";document.body.style.background="#fff";document.body.innerHTML=""}
